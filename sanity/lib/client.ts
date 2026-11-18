@@ -1,14 +1,12 @@
 import { createClient } from 'next-sanity'
-
 import { apiVersion, dataset, projectId } from '../env'
 
 export const client = createClient({
   projectId,
   dataset,
   apiVersion,
-  useCdn: false, // Must be false for live preview
+  useCdn: true,
   stega: {
-    enabled: true,
-    studioUrl: '/studio',
+    enabled: false,
   },
 })

@@ -31,9 +31,10 @@ export default {
             { type: 'project' },
             { type: 'contact' },
             { type: 'skills' },
-            { type: 'service' }
+            { type: 'servicesSection' }
           ]
-        }
+        },
+        { type: 'servicesSection' }
       ]
     }
   ]

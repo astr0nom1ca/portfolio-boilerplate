@@ -3,11 +3,11 @@ import project from './projects'
 import header from './header'
 import about from './about'
 import skills from './skills'
-import services from './services'
+import service, {servicesSection} from './services'
 import contact from './contact'
 import hero from './hero'
 import page from './page'
 
 export const schema: { types: SchemaTypeDefinition[] } = {
-  types: [page, project, header, about, skills, services, contact, hero],
+  types: [page, project, header, about, skills, service, servicesSection, contact, hero],
 }

@@ -11,7 +11,7 @@ export default function About({ data }: { data: any }) {
       <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center">
         
         {/* Left: Image & Stats */}
-      <div className="relative w-full aspect-[4/5]">
+      <div className="relative w-full aspect-4/5">
       <Image 
         src={urlFor(data.image).width(600).url()}
         alt={data.image?.alt || "Profile Image"}

@@ -7,42 +7,53 @@ const token = process.env.SANITY_API_READ_TOKEN;
 
 // 2. FIXED: Added 'isDraftMode' to the parentheses here so the function can use it
 async function getData(slug: string = "index", isDraftMode: boolean = false) {
-  const query = `{
+const query = `{
     "page": *[_type == "page" && (slug.current == $slug || title == "Home")][0] {
-      sections[]-> {
-        _id,
-        _type,
-        _type == "hero" => {
-          heading,
-          subheading,
-          backgroundImage { asset, alt },
-          ctaButtons[] { ctaText, ctaLink }
-        },
-        _type == "project" => {
-          "projects": *[_type == "project"] | order(_createdAt desc) {
+      sections[] {
+        ...coalesce(@->, @) {
+          _id,
+          _key,
+          _type,
+          _type == "hero" => {
+            heading,
+            subheading,
+            backgroundImage { asset, alt },
+            ctaButtons[] { ctaText, ctaLink }
+          },
+          _type == "project" => {
+            "projects": *[_type == "project"] | order(_createdAt desc) {
+              title,
+              description,
+              "image": image { asset, alt }, 
+              link,
+              performanceScore
+            }
+          },
+          _type == "about" => {
             title,
-            description,
-            "image": image { asset, alt }, 
-            link,
-            performanceScore
+            "image": profileImage { asset, alt },
+            bio,
+            stats[] { label, value }
+          },
+          _type == "servicesSection" => {
+            title,
+            "services": *[_type == "service"] | order(_createdAt asc) {
+              _id,
+              layout,
+              serviceName,
+              description,
+              "image": image { asset, alt }
+            }
+          },
+          _type == "skills" => {
+            title,
+            skillList[] { name, icon }
+          },
+          _type == "contact" => {
+            title,
+            formspreeId,
+            whatsappNumber
           }
-        },
-        _type == "about" => {
-          title,
-          "image": profileImage { asset, alt },
-          bio,
-          stats[] { label, value }
-        },
-        _type == "service" => {
-          "services": *[_type == "service"] | order(_createdAt asc) {
-            serviceName,
-            description,
-            "image": image { asset, alt }
-          }
-        },
-        _type == "skills" => {
-          title,
-          skillList[] { name, icon }
         }
       }
     },
@@ -54,14 +65,14 @@ async function getData(slug: string = "index", isDraftMode: boolean = false) {
     }
   }`;
   
-  return await client.fetch(
+return await client.fetch(
     query, 
     { slug }, 
     { 
       token, 
       perspective: isDraftMode ? 'previewDrafts' : 'published',
-      // useCdn must be false for drafts to show up
-      useCdn: isDraftMode ? false : true, 
+      useCdn: !isDraftMode,
+      stega: isDraftMode, // <-- ADD THIS LINE: guarantees zero Stega characters in normal mode
       next: { 
         revalidate: isDraftMode ? 0 : 60 
       } 

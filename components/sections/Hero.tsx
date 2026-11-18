@@ -1,13 +1,16 @@
-import { urlFor } from '@/sanity/lib/image';
-import Image from 'next/image';
+'use client'
+
+import { stegaClean } from '@sanity/client/stega'
+import { urlFor } from '@/sanity/lib/image'
+import Image from 'next/image'
 
 export default function Hero({ data }: { data: any }) {
-  if (!data) return null;
+  if (!data) return null
 
   return (
-    <section className="relative h-[90vh] min-h-[600px] flex items-center justify-center overflow-hidden bg-slate-900">
+    <section className="relative h-[90vh] min-h-150 flex items-center justify-center overflow-hidden bg-slate-900">
       
-      {/* 1. Background Image - Ensuring it is the absolute base layer */}
+      {/* 1. Background Image */}
       {data?.backgroundImage?.asset && (
         <div className="absolute inset-0 z-0"> 
           <Image
@@ -18,12 +21,11 @@ export default function Hero({ data }: { data: any }) {
             className="object-cover" 
             sizes="100vw"
           />
-          {/* 2. Overlay: Sits directly on top of the image, but under the text */}
           <div className="absolute inset-0 bg-slate-900/60 z-10" />
         </div>
       )}
       
-      {/* 3. Content: Must have z-20 to sit above the image AND the overlay */}
+      {/* 2. Content */}
       <div className="relative z-20 text-center px-6 max-w-4xl">
         <h1 className="text-5xl md:text-7xl font-extrabold text-white tracking-tight">
           {data?.heading || "Your Headline Here"}
@@ -36,26 +38,45 @@ export default function Hero({ data }: { data: any }) {
         )}
         
         <div className="flex flex-col sm:flex-row gap-6 mt-8 items-center justify-center w-full"> 
-          {data.ctaButtons?.map((btn: any, index: number) => (
-            <a 
-              key={`${btn.ctaText}-${index}`} // Combined key for safety
-              href={btn.ctaLink}
-              className={`
-                min-h-[56px] min-w-[160px] px-8 py-4 
-                flex items-center justify-center 
-                rounded-full font-bold text-center
-                transition-all duration-300 active:scale-95
-                ${index === 0 
-                  ? "bg-white text-black hover:bg-sky-600 hover:text-white shadow-lg" 
-                  : "bg-transparent border-2 border-white text-white hover:bg-white/10"
-                }
-              `}
-            >
-              {btn.ctaText}
-            </a>
-          ))}
+
+          {data.ctaButtons?.map((btn: any, index: number) => {
+            const rawLink = stegaClean(btn.ctaLink) || ''
+            const cleanId = rawLink.replace(/[^a-zA-Z0-9-_]/g, '')
+            const finalHref = `#${cleanId}`
+
+            const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>) => {
+              const target = document.getElementById(cleanId)
+              if (target) {
+                e.preventDefault()
+                target.scrollIntoView({ behavior: 'smooth' })
+                // Optional: update hash silently without breaking Presentation routing
+                window.history.replaceState(null, '', finalHref)
+              }
+            }
+
+            return (
+              <a
+                key={btn._key || index} // Use _key instead of btn.ctaText (which contains stega characters)
+                href={finalHref}
+                onClick={handleScroll}
+                className={`
+                  min-h-14 min-w-40 px-8 py-4 
+                  flex items-center justify-center 
+                  rounded-full font-bold text-center
+                  transition-all duration-300 active:scale-95 cursor-pointer
+                  ${index === 0 
+                    ? "bg-white text-black hover:bg-sky-600 hover:text-white shadow-lg" 
+                    : "bg-transparent border-2 border-white text-white hover:bg-white/10"
+                  }
+                `}
+              >
+                {btn.ctaText}
+              </a>
+            )
+          })}
+
         </div>
       </div>
     </section>
-  );
+  )
 }

@@ -1,4 +1,5 @@
 import { urlFor } from '@/sanity/lib/image';
+import { stegaClean } from '@sanity/client/stega'
 
 // Keep the interface if you like it, but we'll use 'any' for the component prop 
 // to match the Dispatcher's flexible nature.

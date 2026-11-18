@@ -15,7 +15,7 @@ const sectionComponents: Record<string, any> = {
   about: About,
   project: Projects,
   skills: Skills,
-  service: Services,
+  servicesSection: Services,
   contact: Contact,
 };
 
@@ -37,7 +37,7 @@ export default function SectionDispatcher({ sections }: { sections: any[] }) {
         // We only want the Hero to be "Eager". 
         // For heavy sections like Projects or Contact, we can add a simple 
         // loading state so the main thread doesn't choke.
-        return <Component key={section._id || index} data={section} />;
+        return <Component key={section._id || section._key || index} data={section} />;
       })}
     </>
   );

@@ -2,8 +2,18 @@
 
 import React, { useState } from 'react'
 
-export default function Contact({ data }: { data: any }) {
+interface ContactData {
+  title?: string;
+  formspreeId?: string;
+  whatsappNumber?: string;
+  anchor?: string; // e.g. "#contact" or "contact" from Sanity
+}
+
+export default function Contact({ data }: { data: ContactData }) {
   const [status, setStatus] = useState<'IDLE' | 'SENDING' | 'SUCCESS' | 'ERROR'>('IDLE')
+
+  // Clean the ID from Sanity: strips out '#' and whitespace so it's a valid HTML ID
+  const sectionId = data?.anchor ? data.anchor.replace('#', '').trim() : 'contact';
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -46,7 +56,10 @@ export default function Contact({ data }: { data: any }) {
 
     const cleanNumber = data?.whatsappNumber?.replace(/\D/g, '');
     window.open(`https://wa.me/${cleanNumber}`, '_blank');
+    
   };
+
+
 
   return (
     <section id="contact" className="py-20 bg-white dark:bg-black">
@@ -61,7 +74,6 @@ export default function Contact({ data }: { data: any }) {
             <button 
               onClick={handleWhatsAppClick}
               aria-label="Chat with me on WhatsApp"
-              /* FIXED: Removed -600 from hex, added min-h for touch targets */
               className="inline-block w-full bg-[#128C7E] text-white font-bold py-4 px-8 rounded-xl text-center hover:bg-[#0d6b60] transition-all active:scale-95 min-h-[56px]"
             >
               Chat on WhatsApp
@@ -74,7 +86,7 @@ export default function Contact({ data }: { data: any }) {
               <div className="h-full flex flex-col items-center justify-center p-8 bg-blue-50 dark:bg-zinc-900 rounded-3xl border-2 border-dashed border-blue-200 dark:border-blue-900 text-center animate-in fade-in zoom-in duration-300">
                 <div className="text-4xl mb-4" role="img" aria-label="rocket">🚀</div>
                 <h3 className="text-xl font-bold text-blue-800 dark:text-blue-400">Message Sent!</h3>
-                <p className="text-blue-600 dark:text-zinc-400 mt-2">Thanks for reaching out. I'll get back to you shortly.</p>
+                <p className="text-blue-600 dark:text-zinc-400 mt-2">Thanks for reaching out, I will get back to you shortly.</p>
                 <button 
                   onClick={() => setStatus('IDLE')}
                   className="mt-6 text-sm underline text-blue-800 dark:text-blue-400 min-h-[44px] px-4"
@@ -86,7 +98,6 @@ export default function Contact({ data }: { data: any }) {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <input type="hidden" name="_subject" value="Email Inquiry" />
                 
-                {/* A11y: Inputs now have aria-labels since placeholders aren't enough for screen readers */}
                 <input 
                   type="text" 
                   name="name" 
