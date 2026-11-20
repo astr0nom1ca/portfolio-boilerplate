@@ -8,7 +8,7 @@ export default function Hero({ data }: { data: any }) {
   if (!data) return null
 
   return (
-    <section className="relative h-[90vh] min-h-150 flex items-center justify-center overflow-hidden bg-slate-900">
+    <section id='hero' className="relative h-[90vh] min-h-150 flex items-center justify-center overflow-hidden bg-slate-900">
       
       {/* 1. Background Image */}
       {data?.backgroundImage?.asset && (
