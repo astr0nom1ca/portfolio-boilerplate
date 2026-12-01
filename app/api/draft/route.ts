@@ -6,26 +6,34 @@ import { client } from '@/sanity/lib/client'
 const token = process.env.SANITY_API_READ_TOKEN
 
 export async function GET(request: Request) {
+  if (!token) {
+    return new Response('Missing SANITY_API_READ_TOKEN', { status: 500 })
+  }
+
   const { searchParams } = new URL(request.url)
   const slug = searchParams.get('slug')
-  
-  // 1. Try the official Sanity "Handshake" first
+
   const { isValid, redirectTo = '/' } = await validatePreviewUrl(
-    client.withConfig({ token }),
+    client.withConfig({ token, useCdn: false }),
     request.url
   )
 
-  // 2. If it's not the official secret, but we have a slug, 
-  // we can still enable draft mode (common for the Iframe pane)
-  if (!isValid && !slug) {
-    return new Response('Invalid secret or missing slug', { status: 401 })
+  if (!isValid) {
+    return new Response('Invalid preview secret', { status: 401 })
   }
 
-  // Enable Draft Mode (this is what allows you to see unpublished changes)
-  (await draftMode()).enable()
+  const draft = await draftMode()
+  await draft.enable()
 
-  // Redirect to the actual page. If slug is "index", go to root.
-// Change this line in your route.ts
-  const finalPath = (slug === 'index' || slug === 'home') ? '/' : `/${slug || ''}`;
-  redirect(finalPath);
+  if (redirectTo !== '/' || !slug) {
+    redirect(redirectTo)
+  }
+
+  const cleanSlug = slug.replace(/^\/+/, '')
+  if (!cleanSlug || cleanSlug.startsWith('http') || cleanSlug.includes('..')) {
+    redirect('/')
+  }
+
+  const finalPath = cleanSlug === 'index' || cleanSlug === 'home' ? '/' : `/${cleanSlug}`
+  redirect(finalPath)
 }

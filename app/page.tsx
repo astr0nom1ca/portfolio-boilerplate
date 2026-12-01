@@ -66,18 +66,21 @@ const query = `{
   }`;
   
 return await client.fetch(
-    query, 
-    { slug }, 
-    { 
-      token, 
-      perspective: isDraftMode ? 'previewDrafts' : 'published',
-      useCdn: !isDraftMode,
-      stega: isDraftMode, // <-- ADD THIS LINE: guarantees zero Stega characters in normal mode
-      next: { 
-        revalidate: isDraftMode ? 0 : 60 
-      } 
-    }
-  );
+  query,
+  { slug },
+  {
+    ...(isDraftMode && token ? { token } : {}),
+    perspective: isDraftMode ? 'drafts' : 'published',
+    useCdn: !isDraftMode,
+    resultSourceMap: isDraftMode,
+    stega: isDraftMode
+      ? { enabled: true, studioUrl: '/studio' }
+      : false,
+    next: {
+      revalidate: isDraftMode ? 0 : 60,
+    },
+  }
+);
 }
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ slug?: string }> }) {
